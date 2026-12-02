@@ -10,7 +10,30 @@
         0
       ],
       "id": "bcf3dadf-7761-458d-b665-66044a53c2f9",
-      "name": "When clicking ‘Execute workflow’"
+      "name": "Execução Manual"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        192
+      ],
+      "id": "c53ca7db-d662-4df7-8a89-6729e29cbbc2",
+      "name": "Agendamento Semanal (Seg 8h)"
     },
     {
       "parameters": {
@@ -30,33 +53,13 @@
         0
       ],
       "id": "67cfa58c-7f84-41bc-8043-8a135737a4eb",
-      "name": "HTTP Request",
+      "name": "Consultar KPIs (Databricks Gold)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "OhSzQljhHzVWRMx0",
           "name": "Databricks PAT"
         }
       }
-    },
-    {
-      "parameters": {
-        "rule": {
-          "interval": [
-            {
-              "field": "weeks",
-              "triggerAtHour": 8
-            }
-          ]
-        }
-      },
-      "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.4,
-      "position": [
-        0,
-        192
-      ],
-      "id": "c53ca7db-d662-4df7-8a89-6729e29cbbc2",
-      "name": "Schedule Trigger"
     },
     {
       "parameters": {
@@ -69,7 +72,7 @@
         0
       ],
       "id": "7afd4b1d-803b-496b-835b-9f3a6e9932e0",
-      "name": "Code in JavaScript"
+      "name": "Formatar Resumo e Regra"
     },
     {
       "parameters": {
@@ -102,49 +105,117 @@
         0
       ],
       "id": "7b3001a8-5bc0-4e58-8d75-1ef146b34df9",
-      "name": "If"
+      "name": "Atraso > 5%?"
+    },
+    {
+      "parameters": {
+        "fromEmail": "kryprosa13@gmail.com",
+        "toEmail": "kryprosa13@gmail.com",
+        "subject": "=🚨 ALERTA Olist: Taxa de atraso em {{ $json.pctAtraso }}%\n",
+        "emailFormat": "text",
+        "text": "={{ $json.resumoTexto }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        720,
+        -16
+      ],
+      "id": "32e91f28-3754-4751-badf-e39510418ffd",
+      "name": "Enviar Alerta Crítico",
+      "webhookId": "d036b047-ccd1-44cb-9703-40fdca55bf27",
+      "credentials": {
+        "smtp": {
+          "id": "pM8YzHY1xHJ45UXB",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "kryprosa13@gmail.com",
+        "toEmail": "kryprosa13@gmail.com",
+        "subject": "=📊 Resumo Semanal — Olist Data Platform (Operação Normal)\n",
+        "emailFormat": "text",
+        "text": "={{ $json.resumoTexto }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        720,
+        144
+      ],
+      "id": "50eac479-991c-4b8b-a8a5-f6b60dd2a9ae",
+      "name": "Enviar Resumo Normal",
+      "webhookId": "a1292e31-5bce-4a1b-80f7-659937830d59",
+      "credentials": {
+        "smtp": {
+          "id": "pM8YzHY1xHJ45UXB",
+          "name": "SMTP account"
+        }
+      }
     }
   ],
   "pinData": {},
   "connections": {
-    "When clicking ‘Execute workflow’": {
+    "Execução Manual": {
       "main": [
         [
           {
-            "node": "HTTP Request",
+            "node": "Consultar KPIs (Databricks Gold)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Schedule Trigger": {
+    "Agendamento Semanal (Seg 8h)": {
       "main": [
         [
           {
-            "node": "HTTP Request",
+            "node": "Consultar KPIs (Databricks Gold)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "HTTP Request": {
+    "Consultar KPIs (Databricks Gold)": {
       "main": [
         [
           {
-            "node": "Code in JavaScript",
+            "node": "Formatar Resumo e Regra",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Code in JavaScript": {
+    "Formatar Resumo e Regra": {
       "main": [
         [
           {
-            "node": "If",
+            "node": "Atraso > 5%?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atraso > 5%?": {
+      "main": [
+        [
+          {
+            "node": "Enviar Alerta Crítico",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar Resumo Normal",
             "type": "main",
             "index": 0
           }
@@ -157,8 +228,9 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "3e38fc7c-36d1-4b20-8524-7e2f556ab145",
+  "versionId": "7a569c62-d16b-4ae4-b97b-f4f4af4c2537",
   "meta": {
+    "templateCredsSetupCompleted": true,
     "instanceId": "edc660e300d9c4e3d471d9ec59da0124be49039afd7b0f4ce1bbebb5aa6458a2"
   },
   "nodeGroups": [],
