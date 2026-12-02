@@ -99,7 +99,7 @@ Nos testes executados sobre a base consolidada da Olist:
 3. Acesse `http://localhost:5678`, crie sua conta local e importe o arquivo `Workflows/workflow_olist_resumo.json`.
 4. Cadastre duas credenciais no n8n:
    - **Header Auth** (`Databricks PAT`): `Name = Authorization` e `Value = Bearer <SEU_TOKEN_DATABRICKS>`.
-   - **SMTP** (`SMTP account`): servidor SMTP (ex: `://gmail.com`, porta `465`, SSL/TLS ativo) com sua senha de aplicativo.
+   - **SMTP** (`SMTP account`): servidor SMTP (ex: `smtp.gmail.com`, porta `465`, SSL/TLS ativo) com sua senha de aplicativo.
 5. Ajuste o `warehouse_id` no nó **Consultar KPIs (Databricks Gold)**, preencha os e-mails de origem/destino e clique em **Execute workflow**.
 
 ## Tecnologias
