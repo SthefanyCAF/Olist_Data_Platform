@@ -12,7 +12,7 @@ Este projeto documenta a construção completa de uma plataforma moderna de dado
 
 - Quais categorias de produto mais vendem, mais faturam e qual é o impacto do frete?
 - Onde estão concentrados os atrasos de entrega e quais estados/regiões são mais afetados?
-- Como o atraso na entrega impacta a nota e o sentimento das avaliações dos clientes?
+- Como o atraso na entrega impacta a nota e os temas dos comentários dos clientes?
 - Qual é o ticket médio e como ele varia por região e forma de pagamento?
 - Quais vendedores concentram o maior volume de pedidos e os maiores índices de problemas?
 
@@ -37,23 +37,23 @@ flowchart LR
 |---|---------|-------------------|----------------------------------|-------------------|--------|
 | 1 | [ETL e Data Warehouse](./01-BigQuery_ETL_DW) | **Ingestão e BI** | Limpeza em Python, carga no BigQuery, modelagem Estrela (Fato + Dimensões) e painel Power BI (R\$ 13,59 mi em vendas, 98.666 pedidos). | Python, Pandas, Google BigQuery, SQL, Power BI | ✅ Concluído |
 | 2 | [Lakehouse em Camadas](./02-Databricks_Lakehouse) | **Qualidade e Escala** | Arquitetura Medalhão (Bronze, Prata e Ouro) com `MERGE` incremental idempotente e suíte automatizada de 26 testes de qualidade. | Databricks, PySpark, Spark SQL, Delta Lake, Unity Catalog | ✅ Concluído |
-| 3 | [Agentes de Dados com IA](./03-Databricks_AI_Agent) | **Consumo Conversacional** | Camada semântica em português, Espaço Genie (**8/8 acertos**) e Agente Python com validação de segurança SQL e auto-correção (**8/8 acertos**). | Databricks Genie, Foundation Model APIs, Python, SQL | ✅ Concluído |
-| 4 | [Avaliações no MongoDB](./04-MongoDB_Reviews) | **Dados Semiestruturados** | Carga de 99.224 avaliações com chave composta, classificação temática via Aggregation Pipelines e integração ao Lakehouse. | MongoDB, Docker, PyMongo, PySpark, Databricks | ✅ Concluído |
+| 3 | [Agentes de Dados com IA](./03-Databricks_AI_Agent) | **Consumo Conversacional** | Camada semântica em português, Espaço Genie (**8/8 acertos**) e Agente Python com validação de segurança SQL e auto-correção (6/8 na primeira rodada e **8/8** após refinar as regras de negócio). | Databricks Genie, Foundation Model APIs, Python, SQL | ✅ Concluído |
+| 4 | [Avaliações no MongoDB](./04-MongoDB_Reviews) | **Dados Semiestruturados** | Carga de 99.224 avaliações com chave composta, classificação temática por palavras-chave (`$regex`), análises com Aggregation Pipelines e integração ao Lakehouse. | MongoDB, Docker, PyMongo, PySpark, Databricks | ✅ Concluído |
 | 5 | [Automação com n8n](./05-N8N_Automation) | **Última Milha e Alertas** | Fluxo agendado em Docker que consulta KPIs na camada Ouro via API REST e dispara alertas por e-mail quando o atraso supera 5% (6,59% detectado). | n8n, Docker, Docker Compose, Databricks SQL API, JavaScript, SMTP | ✅ Concluído |
 
 ## Números Consolidados do Ecossistema
 
 - **Volume de negócio processado:** 98.666 pedidos únicos, 112.650 itens vendidos e **R\$ 13.591.643,70** em faturamento bruto (excluindo frete).
-- **Confiabilidade e Qualidade:** 26 regras automatizadas de validação de esquemas, nulos e integridade referencial no Lakehouse, além de 99.224 documentos de avaliações saneados no MongoDB.
-- **Precisão e Segurança em IA:** 100% de acerto (8/8) tanto no Databricks Genie quanto no Agente Python nos benchmarks cegos, com 100% de proteção (3/3) contra comandos destrutivos (`DROP`, `UPDATE`) e leitura fora da camada Ouro.
-- **Monitoramento Ativo:** Taxa de atraso logístico monitorada automaticamente em **6,59%**, acionando alertas proativos via SMTP sem intervenção manual.
+- **Confiabilidade e Qualidade:** 26 regras automatizadas de validação de esquemas, nulos e integridade referencial no Lakehouse, além de 99.224 avaliações carregadas no MongoDB e classificadas por tema.
+- **Precisão e Segurança em IA:** Databricks Genie com 8/8 acertos nos benchmarks e Agente Python com 6/8 na primeira rodada e 8/8 após refinar as regras de negócio, além de 3/3 pedidos perigosos tratados com segurança (comandos destrutivos como `DROP` e `UPDATE` e leitura fora da camada Ouro).
+- **Monitoramento Ativo:** Taxa de atraso logístico de **6,59%** (por item entregue), acima do limite de 5% adotado como exemplo, monitorada por um fluxo agendado que envia alertas por e-mail enquanto o contêiner estiver ligado.
 
 ## Dificuldades Superadas e Lições de Engenharia
 
 Construir uma plataforma integrada exigiu lidar com problemas reais de dados e infraestrutura além do código feliz:
 
 1. **Inflação de faturamento por granularidade (`Cap. 1`):** Ao cruzar pagamentos diretamente com itens do pedido, pedidos parcelados ou com múltiplos meios de pagamento duplicavam o valor dos itens, inflando a receita de R\$ 13,59 mi para mais de R\$ 20 mi. *Solução:* agregar os pagamentos por `order_id` antes de qualquer junção com a tabela fato.
-2. **Chaves falsas em dados semiestruturados (`Cap. 4`):** No dataset de avaliações, o campo `review_id` não é único (um mesmo cliente avaliou pedidos diferentes com o mesmo ID). *Solução:* criar uma chave primária composta (`review_id` + `order_id`) antes da ingestão no MongoDB.
+2. **Chaves falsas em dados semiestruturados (`Cap. 4`):** No dataset de avaliações, o campo `review_id` não é único (o mesmo `review_id` aparece ligado a pedidos diferentes). *Solução:* criar uma chave primária composta (`review_id` + `order_id`) antes da ingestão no MongoDB.
 3. **Ambiguidade de negócio em agentes de IA (`Cap. 3`):** Na primeira avaliação, o agente em Python acertou 6 de 8 perguntas porque interpretou "estado que mais compra" como contagem de clientes únicos em vez de faturamento (`SUM(price)`). Além disso, a métrica inicial de segurança olhava apenas o status final (`ok`) após o laço de auto-correção. *Solução:* refinar as regras de negócio explícitas no prompt (levando o placar para **8/8**) e instrumentar o log para contabilizar recusas intermediárias e integridade das tabelas.
 4. **Ambientes, regiões de nuvem e contêineres (`Cap. 1, 2, 4 e 5`):** Configurar regiões compatíveis no BigQuery, gerenciar permissões e tokens (`PAT`), estruturar volumes persistentes no Docker para MongoDB e n8n e isolar segredos no `.gitignore` mostraram na prática que engenharia de ambiente é parte central do trabalho.
 
@@ -96,7 +96,7 @@ Olist_Data_Platform/
    git clone https://github.com/SthefanyCAF/Olist_Data_Platform.git
    ```
 2. **Prepare os dados brutos:** Baixe os 9 arquivos CSV no Kaggle e salve-os em `01-BigQuery_ETL_DW/Data/Raw/`.
-3. **Configure credenciais locais:** Crie uma pasta `credentials/` na raiz (já ignorada pelo `.gitignore`) para armazenar chaves de serviço do Google Cloud e mantenha tokens do Databricks e senhas SMTP apenas nas variáveis/cofres locais de cada ferramenta.
+3. **Configure credenciais locais:** Crie uma pasta `Credentials/` na raiz (já ignorada pelo `.gitignore`) para armazenar chaves de serviço do Google Cloud e mantenha tokens do Databricks e senhas SMTP apenas nas variáveis/cofres locais de cada ferramenta.
 4. **Execute capítulo por capítulo:** Siga as instruções detalhadas no `README.md` interno de cada pasta, respeitando a ordem sequencial (`01` → `02` → `03` / `04` → `05`), pois cada etapa consome os artefatos gerados pela anterior.
 
 ## Autora
