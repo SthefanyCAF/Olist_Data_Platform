@@ -1,0 +1,167 @@
+{
+  "name": "Olist - Resumo e Alertas",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "bcf3dadf-7761-458d-b665-66044a53c2f9",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://dbc-1c861a29-e4b6.cloud.databricks.com/api/2.0/sql/statements",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"warehouse_id\": \"73fcaff0fb23466a\",\n  \"statement\": \"SELECT COUNT(DISTINCT order_id) AS total_pedidos, COUNT(*) AS total_itens, ROUND(SUM(price), 2) AS faturamento, ROUND(SUM(price) / COUNT(DISTINCT order_id), 2) AS ticket_medio, ROUND(100.0 * SUM(CASE WHEN is_late THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN delivered_date IS NOT NULL THEN 1 ELSE 0 END), 0), 2) AS pct_atraso FROM workspace.olist_gold.fact_order_items\",\n  \"wait_timeout\": \"30s\"\n}\n\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        176,
+        0
+      ],
+      "id": "67cfa58c-7f84-41bc-8043-8a135737a4eb",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "OhSzQljhHzVWRMx0",
+          "name": "Databricks PAT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        192
+      ],
+      "id": "c53ca7db-d662-4df7-8a89-6729e29cbbc2",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "jsCode": "const dados = $input.first().json.result.data_array[0];\n\nconst pedidos = Number(dados[0]).toLocaleString('pt-BR');\nconst itens = Number(dados[1]).toLocaleString('pt-BR');\nconst faturamento = Number(dados[2]).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });\nconst ticketMedio = Number(dados[3]).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });\nconst pctAtraso = Number(dados[4]);\n\nconst alertaAtraso = pctAtraso > 5.0;\nconst statusEntrega = alertaAtraso\n  ? `🚨 ALERTA: Taxa de atraso em ${pctAtraso}% (acima do limite de 5%)`\n  : `✅ OK: Taxa de atraso controlada em ${pctAtraso}%`;\n\nconst resumoTexto = [\n  \"📊 *Resumo Executivo — Olist Data Platform*\",\n  \"\",\n  `• *Faturamento Total:* ${faturamento}`,\n  `• *Pedidos Únicos:* ${pedidos}`,\n  `• *Itens Vendidos:* ${itens}`,\n  `• *Ticket Médio:* ${ticketMedio}`,\n  \"\",\n  `📦 *Monitoramento Logístico:*`,\n  statusEntrega\n].join(\"\\n\");\n\nreturn [\n  {\n    json: {\n      pedidos,\n      itens,\n      faturamento,\n      ticketMedio,\n      pctAtraso,\n      alertaAtraso,\n      resumoTexto\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        336,
+        0
+      ],
+      "id": "7afd4b1d-803b-496b-835b-9f3a6e9932e0",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "9b66bd66-2447-44ed-8971-f37b60e2802f",
+              "leftValue": "={{ $json.alertaAtraso }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        496,
+        0
+      ],
+      "id": "7b3001a8-5bc0-4e58-8d75-1ef146b34df9",
+      "name": "If"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "3e38fc7c-36d1-4b20-8524-7e2f556ab145",
+  "meta": {
+    "instanceId": "edc660e300d9c4e3d471d9ec59da0124be49039afd7b0f4ce1bbebb5aa6458a2"
+  },
+  "nodeGroups": [],
+  "id": "HUw0jim3ulhiCzs9",
+  "tags": []
+}
