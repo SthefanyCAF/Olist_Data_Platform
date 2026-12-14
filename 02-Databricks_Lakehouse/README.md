@@ -112,6 +112,23 @@ Com a avaliação na tabela fato, aparece algo que o projeto 1 não mostrava:
 - A nota média geral é **4,03**.
 - Entre os itens entregues, a nota média é **4,21 quando a entrega chega no prazo** e **2,26 quando atrasa**.
 
+## Governança e linhagem
+
+Todas as tabelas e volumes do projeto ficam registrados no **Unity Catalog**, no catálogo `workspace`, com a arquitetura em camadas organizada em schemas e endereços de três níveis (`catálogo.schema.tabela`).
+
+A aba **Lineage** da tabela `workspace.olist_gold.fact_order_items` mostra o que a alimenta e o que depende dela:
+
+| Direção | Objeto | Tipo |
+|---|---|---|
+| Upstream | `agg_order_payments` | Tabela |
+| Downstream | `fact_order_items_inc`, `fact_reviews`, `fact_review_themes` | Tabelas |
+| Downstream | `03_gold`, `04_quality`, `01_perguntas_referencia`, `03_agente_python`, `03_order_reviews_mongodb` | Notebooks |
+| Downstream | Olist: Vendas e Entregas | Genie Agent |
+
+![Linhagem da tabela fact_order_items no Unity Catalog](./Docs/databricks_linhagem_fact_order_items.png)
+
+A tabela fato é o ponto central da plataforma: dela dependem os testes de qualidade e a carga incremental deste projeto, o agente de dados e o espaço Genie (projeto 3) e a integração das avaliações do MongoDB (projeto 4). Por isso, uma mudança nela afeta toda a cadeia, e a linhagem mostra esse impacto antes de qualquer alteração.
+
 ## Projeto 1 x projeto 2
 
 | | Projeto 1 | Projeto 2 |
