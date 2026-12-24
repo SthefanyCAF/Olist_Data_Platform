@@ -38,7 +38,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://dbc-1c861a29-e4b6.cloud.databricks.com/api/2.0/sql/statements",
+        "url": "https://SEU-WORKSPACE.cloud.databricks.com/api/2.0/sql/statements",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
@@ -109,8 +109,8 @@
     },
     {
       "parameters": {
-        "fromEmail": "kryprosa13@gmail.com",
-        "toEmail": "kryprosa13@gmail.com",
+        "fromEmail": "seu-email@exemplo.com",
+        "toEmail": "seu-email@exemplo.com",
         "subject": "=🚨 ALERTA Olist: Taxa de atraso em {{ $json.pctAtraso }}%\n",
         "emailFormat": "text",
         "text": "={{ $json.resumoTexto }}\n",
@@ -134,8 +134,8 @@
     },
     {
       "parameters": {
-        "fromEmail": "kryprosa13@gmail.com",
-        "toEmail": "kryprosa13@gmail.com",
+        "fromEmail": "seu-email@exemplo.com",
+        "toEmail": "seu-email@exemplo.com",
         "subject": "=📊 Resumo Semanal — Olist Data Platform (Operação Normal)\n",
         "emailFormat": "text",
         "text": "={{ $json.resumoTexto }}\n",
