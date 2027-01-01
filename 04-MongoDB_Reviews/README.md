@@ -131,7 +131,7 @@ Mês a mês, a nota média cai nos mesmos meses em que o atraso sobe: em **març
 - A relação entre atraso e nota é uma **associação**, não prova a causa.
 - Só 41,3% das avaliações têm comentário, e esse grupo tende a ter notas mais baixas, então os temas não representam todos os clientes.
 - 2.865 avaliações ficaram sem dado de entrega e não entram na análise de atraso.
-- O MongoDB roda local, e a carga no Databricks é completa a cada execução (sem incremental, ao contrário da carga do projeto 2).
+- O MongoDB roda local, em Docker, e a carga no Databricks é completa a cada execução (sem incremental, ao contrário da carga do projeto 2).
 
 ## Insights do projeto
 
@@ -182,7 +182,10 @@ Mês a mês, a nota média cai nos mesmos meses em que o atraso sobe: em **març
 
 ## Como reproduzir
 
-1. Tenha o projeto 2 pronto (camada ouro com `fact_order_items`) e um MongoDB local na porta 27017.
+1. Tenha o projeto 2 pronto (camada ouro com `fact_order_items`) e um MongoDB na porta 27017. Com Docker:
+   ```bash
+   docker run -d --name mongo-olist -p 27017:27017 -v mongo_data:/data/db mongo
+   ```
 2. Instale as bibliotecas: `python -m pip install pymongo pandas`.
 3. Baixe o CSV de avaliações do Kaggle e coloque em `Data/Raw` (a pasta `Data/` não vai para o GitHub).
 4. Rode, na ordem: `SRC/carregar_reviews.py`, `SRC/classificar_temas.py` e `SRC/exportar_reviews.py`.

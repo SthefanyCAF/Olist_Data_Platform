@@ -16,7 +16,7 @@ flowchart LR
     D --> E["Ouro: esquema estrela"]
     E --> F["Verificações de qualidade"]
     E --> G["Carga incremental com MERGE"]
-    E --> H["Próximos projetos: agente de dados e automações"]
+    E --> H["Projetos 3, 4 e 5: agentes de IA, avaliações e automações"]
 ```
 
 | Camada | Schema | O que contém |

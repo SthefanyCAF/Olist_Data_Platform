@@ -117,8 +117,8 @@ O painel importa as 6 tabelas do `dw_olist` e liga a fato às dimensões em esqu
 ## Próximos passos
 
 - Página de **entregas e atrasos** no painel (as medidas `% Atraso` e `Tempo Médio de Entrega` já existem no modelo).
-- Análise de **satisfação**, incluindo as avaliações dos clientes, que têm `review_id` repetidos e exigem uma regra para escolher a avaliação de cada pedido.
-- Evolução da plataforma no [projeto 2](../02-Databricks_Lakehouse), com camadas bronze, prata e ouro.
+
+A análise de satisfação e a evolução para camadas bronze, prata e ouro, previstas aqui, já foram feitas no [projeto 2](../02-Databricks_Lakehouse) e no [projeto 4](../04-MongoDB_Reviews).
 
 ## Tecnologias
 

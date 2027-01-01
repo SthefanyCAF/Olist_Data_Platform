@@ -81,7 +81,7 @@ Nos testes executados sobre a base consolidada da Olist:
 ## Segurança e limitações
 
 - **Segredos isolados do repositório:** O token do Databricks (`Databricks PAT`) e a senha de aplicativo SMTP do Gmail ficam armazenados exclusivamente no volume interno do n8n (`n8n_data`), sem nenhuma credencial exposta no `docker-compose.yml` ou no arquivo JSON do workflow.
-- **Execução local vs. nuvem:** Como o ambiente roda em Docker local para manter custo zero e reprodutibilidade no portfólio, o agendamento semanal depende de a máquina e o contêiner estarem ligados no horário programado. Em um cenário corporativo de produção, o mesmo `docker-compose.yml` seria implantado em uma VM dedicada na nuvem (como AWS EC2 ou Google Cloud Run).
+- **Execução local vs. nuvem:** Como o ambiente roda em Docker local para manter custo zero e reprodutibilidade no portfólio, o agendamento semanal depende de a máquina e o contêiner estarem ligados no horário programado. Em um cenário corporativo de produção, o mesmo `docker-compose.yml` seria implantado em uma VM dedicada na nuvem (como AWS EC2 ou Google Compute Engine).
 
 ## O que aprendi
 
@@ -100,7 +100,8 @@ Nos testes executados sobre a base consolidada da Olist:
 4. Cadastre duas credenciais no n8n:
    - **Header Auth** (`Databricks PAT`): `Name = Authorization` e `Value = Bearer <SEU_TOKEN_DATABRICKS>`.
    - **SMTP** (`SMTP account`): servidor SMTP (ex: `smtp.gmail.com`, porta `465`, SSL/TLS ativo) com sua senha de aplicativo.
-5. Ajuste o `warehouse_id` no nó **Consultar KPIs (Databricks Gold)**, preencha os e-mails de origem/destino e clique em **Execute workflow**.
+5. Ajuste o `warehouse_id` no nó **Consultar KPIs (Databricks Gold)**, preencha os e-mails de origem/destino e clique em **Execute workflow** para testar.
+6. Para ligar o agendamento semanal, clique em **Publish**: o fluxo é importado inativo.
 
 ## Tecnologias
 
