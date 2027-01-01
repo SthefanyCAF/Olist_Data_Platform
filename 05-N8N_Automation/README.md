@@ -100,7 +100,7 @@ Nos testes executados sobre a base consolidada da Olist:
 4. Cadastre duas credenciais no n8n:
    - **Header Auth** (`Databricks PAT`): `Name = Authorization` e `Value = Bearer <SEU_TOKEN_DATABRICKS>`.
    - **SMTP** (`SMTP account`): servidor SMTP (ex: `smtp.gmail.com`, porta `465`, SSL/TLS ativo) com sua senha de aplicativo.
-5. Ajuste o `warehouse_id` no nó **Consultar KPIs (Databricks Gold)**, preencha os e-mails de origem/destino e clique em **Execute workflow** para testar.
+5. No nó **Consultar KPIs (Databricks Gold)**, troque `SEU-WORKSPACE.cloud.databricks.com` pela URL do seu workspace e ajuste o `warehouse_id` (ID do seu SQL Warehouse, em *SQL Warehouses > Connection details*); depois preencha os e-mails de origem/destino e clique em **Execute workflow** para testar.
 6. Para ligar o agendamento semanal, clique em **Publish**: o fluxo é importado inativo.
 
 ## Tecnologias
