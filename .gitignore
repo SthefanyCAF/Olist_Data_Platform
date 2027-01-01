@@ -16,3 +16,4 @@ venv/
 
 # Arquivos do Power BI
 *.pbix
+credentials/
