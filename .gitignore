@@ -5,6 +5,7 @@ Docs/Plano de Fundo*
 
 # Credenciais: nunca enviar ao GitHub
 credentials/
+Credentials/
 *-key.json
 .env
 
