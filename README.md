@@ -1,6 +1,6 @@
 # Olist Data Platform
 
-Plataforma de dados de e-commerce construída de ponta a ponta, do dado bruto até perguntas respondidas por inteligência artificial e alertas automatizados. Cada pasta deste repositório representa um capítulo evolutivo da mesma arquitetura, aproveitando o que a etapa anterior construiu.
+Plataforma de dados de e-commerce construída de ponta a ponta sobre o dataset público da Olist (98.666 pedidos, 112.650 itens e R$ 13,59 mi em faturamento), evoluindo do dado bruto até IA conversacional e alertas automatizados em 5 capítulos integrados. Cada pasta deste repositório representa um capítulo evolutivo da mesma arquitetura, aproveitando o que a etapa anterior construiu.
 
 ## Sobre o projeto
 
